@@ -1,5 +1,5 @@
 ---
-name: dev-workflow
+name: taskboard
 description: 按任务清单推进研发工作。用于开始、续接、插单或验收开发任务，汇报进度，推荐下一步，记录阻塞，新建或修改任务清单（tasks.json）和开发方案，以及用 start 建立任务工作树、用 finish 提交合并并清理。与任务无关的代码问答、概念咨询跳过。
 ---
 
@@ -17,7 +17,7 @@ description: 按任务清单推进研发工作。用于开始、续接、插单�
 
 ## 调用方式
 
-涉及研发任务时自动使用，也可以带参数直接调用。Codex 用 `$dev-workflow`，Claude Code 用 `/dev-workflow`。
+涉及研发任务时自动使用，也可以带参数直接调用。Codex 用 `$taskboard`，Claude Code 用 `/taskboard`。
 
 - `start <任务描述>`：登记或找到任务，从本地 `main` 建立任务分支和工作树，在其中继续开发。
 - `finish`：按任务分批提交，合入本地 `main`，再删除工作树。

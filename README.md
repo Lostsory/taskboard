@@ -24,14 +24,14 @@ npx taskboard-cli sync-blockers                        # 校验通过后，按�
 
 ## 配套技能
 
-[dev-workflow](skills/dev-workflow/SKILL.md) 让 Claude Code 和 Codex 按任务清单开发、续接、汇报和验收，并用独立工作树并行开发。在项目目录安装：
+[taskboard 技能](skills/taskboard/SKILL.md) 让 Claude Code 和 Codex 按任务清单开发、续接、汇报和验收，并用独立工作树并行开发。在项目目录安装：
 
 ```sh
-npx skills add Lostsory/taskboard --skill dev-workflow
+npx skills add Lostsory/taskboard --skill taskboard
 ```
 
 - 技能从项目根目录的 `taskboard.json` 读取清单和方案路径。
-- 建议在项目的 `AGENTS.md` 或 `CLAUDE.md` 写明：开发、续接、汇报进度或修改清单前先读取 `dev-workflow`。校验命令、提交约定和共用设备规则也写在那里。
+- 建议在项目的 `AGENTS.md` 或 `CLAUDE.md` 写明：开发、续接、汇报进度或修改清单前先读取 `taskboard` 技能。校验命令、提交约定和共用设备规则也写在那里。
 - `start` 建立任务工作树，`finish` 合入本地 `main` 并删除工作树。这两项需要 [Worktrunk](https://worktrunk.dev/)，macOS 可执行 `brew install worktrunk`。
 - Codex 沙箱默认断网，`npx` 无法下载。先执行 `npm install -g taskboard-cli`，再让 Codex 使用 `taskboard check`。
 
