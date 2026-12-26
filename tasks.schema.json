@@ -1,0 +1,222 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "任务清单",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["stage", "mainline", "currentTask", "tasks"],
+  "properties": {
+    "$schema": {
+      "description": "供编辑器提示字段使用，taskboard 始终按自带的 Schema 校验。",
+      "type": "string"
+    },
+    "stage": {
+      "description": "产品当前所处的研发阶段。",
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "mainline": {
+      "description": "当前开发主线，写明目标和发生冲突时的取舍。",
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "currentTask": {
+      "description": "当前主线任务的 ID。尚未确定时填 null。临时插单保留原 ID。",
+      "anyOf": [{ "$ref": "#/definitions/id" }, { "type": "null" }]
+    },
+    "tasks": {
+      "description": "各模块任务，包含已完成及已取消的历史记录。",
+      "type": "array",
+      "items": { "$ref": "#/definitions/task" }
+    }
+  },
+  "definitions": {
+    "id": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "completed"],
+      "properties": {
+        "title": {
+          "description": "步骤目标或可核实的进展。暂停时写清从哪里继续。",
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "completed": {
+          "description": "此项验证通过后设为 true。主步骤依次执行，组内子步骤可独立验收。",
+          "type": "boolean"
+        }
+      }
+    },
+    "stepGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "children"],
+      "properties": {
+        "title": { "$ref": "#/definitions/step/properties/title" },
+        "children": {
+          "description": "同一主步骤下独立验收的子步骤，全部通过后主步骤自动完成。",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/step" }
+        }
+      }
+    },
+    "completedStep": {
+      "properties": {
+        "completed": { "const": true },
+        "children": { "items": { "properties": { "completed": { "const": true } } } }
+      }
+    },
+    "blocker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "resolved"],
+      "properties": {
+        "title": {
+          "description": "一项独立的阻塞原因及解除条件。",
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "resolved": {
+          "description": "条件已满足时改为 true，保留历史记录。",
+          "type": "boolean"
+        }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "title", "module", "status", "priority", "description",
+        "plan", "progress", "blockers", "dependencies", "references", "commits", "updatedAt"
+      ],
+      "properties": {
+        "id": {
+          "description": "全局唯一的正整数，永久不复用。显示时加上配置的前缀，例如 E-1。",
+          "allOf": [{ "$ref": "#/definitions/id" }]
+        },
+        "title": {
+          "description": "简短的任务名称，说明需要达成的目标。",
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "module": {
+          "description": "参与任务的仓库模块，第一项为主责模块，其余为协作模块。",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^\\S+$" },
+          "examples": [["app"], ["app", "server"]]
+        },
+        "status": {
+          "description": "任务状态。验收通过后才能标记 done。",
+          "enum": ["backlog", "todo", "in_progress", "blocked", "pending_review", "done", "cancelled"],
+          "enumDescriptions": ["待规划", "待开发", "进行中", "受阻，需填写原因和恢复条件", "待评审或验收", "已验收完成", "已取消，保留历史"]
+        },
+        "priority": {
+          "description": "已确认的优先级，P0 最高。未定填 null。",
+          "enum": ["P0", "P1", "P2", "P3", null],
+          "enumDescriptions": ["核心功能或严重故障", "当前阶段需要完成", "后续优化", "远期需求", "尚未确定"]
+        },
+        "description": {
+          "description": "需求范围、联调对象和可核对的验收条件。",
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "plan": {
+          "description": "开发方案的 Markdown 路径，直接放在配置的 plans 目录下，可带标题锚点。暂无方案填 null。",
+          "type": ["string", "null"],
+          "pattern": "^[^#\\\\\\r\\n]+\\.md(#[^#/\\s\\\\]+)?$"
+        },
+        "progress": {
+          "description": "按步骤记录已完成与剩余工作。尚未拆分时填空数组。",
+          "type": "array",
+          "items": {
+            "oneOf": [
+              { "$ref": "#/definitions/step" },
+              { "$ref": "#/definitions/stepGroup" }
+            ]
+          }
+        },
+        "blockers": {
+          "description": "阻塞记录。存在未解决项时状态必须为 blocked，解除后保留记录。",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/definitions/blocker" }
+        },
+        "dependencies": {
+          "description": "必须先完成的其他任务 ID。不能引用自身或形成循环。",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/definitions/id" }
+        },
+        "references": {
+          "description": "补充文档、代码或验证证据。仓库内路径从根目录起算。",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "\\S" }
+        },
+        "commits": {
+          "description": "已有的关联 Git 提交哈希，可用至少七位的唯一缩写。",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" }
+        },
+        "updatedAt": {
+          "description": "最后一次更新的北京时间，使用 YYYY-MM-DDTHH:mm:ss+08:00。",
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d\\+08:00$"
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "blocked" } }, "required": ["status"] },
+          "then": {
+            "properties": {
+              "blockers": {
+                "contains": { "properties": { "resolved": { "const": false } }, "required": ["resolved"] }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "blockers": { "items": { "properties": { "resolved": { "const": true } } } }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "status": { "const": "done" } }, "required": ["status"] },
+          "then": {
+            "properties": {
+              "progress": {
+                "minItems": 1,
+                "items": { "$ref": "#/definitions/completedStep" }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": { "enum": ["todo", "in_progress", "pending_review"] },
+              "progress": { "minItems": 1 }
+            },
+            "required": ["status", "progress"]
+          },
+          "then": {
+            "properties": {
+              "progress": {
+                "contains": { "not": { "$ref": "#/definitions/completedStep" } }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

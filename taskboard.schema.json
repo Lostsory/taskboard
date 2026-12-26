@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "taskboard 配置",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "tasks"],
+  "definitions": {
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!(.*/)?\\.\\.(/|$))[^\\\\]+$"
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "title": { "description": "页面左上角和标签页显示的项目名称。", "type": "string", "pattern": "\\S" },
+    "tasks": { "description": "任务清单路径，相对配置文件所在目录。", "allOf": [{ "$ref": "#/definitions/path" }] },
+    "plans": { "description": "开发方案目录。任务的 plan 必须直接位于该目录，省略时不限制位置，方案按普通参考资料打开。", "allOf": [{ "$ref": "#/definitions/path" }] },
+    "prefix": { "description": "任务编号前缀，默认 E-。", "type": "string", "pattern": "^[A-Za-z0-9_-]*$" },
+    "modules": {
+      "description": "模块名对应的标签颜色，未列出的模块用灰色。",
+      "type": "object",
+      "additionalProperties": { "enum": ["blue", "purple", "teal", "orange", "pink"] }
+    },
+    "checkMarkdown": { "description": "check 是否同时检查仓库内全部 Markdown 的标题层级、链接和锚点，默认 false。", "type": "boolean" },
+    "port": { "description": "固定端口。省略时自动选择空闲端口，--port 优先。", "type": "integer", "minimum": 0, "maximum": 65535 }
+  }
+}

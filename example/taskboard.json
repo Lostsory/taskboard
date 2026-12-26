@@ -1,0 +1,8 @@
+{
+  "$schema": "../taskboard.schema.json",
+  "title": "示例项目",
+  "tasks": "tasks.json",
+  "plans": "plans",
+  "modules": { "app": "blue", "server": "teal" },
+  "checkMarkdown": true
+}
