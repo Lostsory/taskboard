@@ -22,6 +22,27 @@ npx taskboard-cli sync-blockers                        # 校验通过后，按�
 { "title": "我的项目", "tasks": "tasks.json" }
 ```
 
+## 配套技能
+
+[dev-workflow](skills/dev-workflow/SKILL.md) 让 Claude Code 和 Codex 按任务清单开发、续接、汇报和验收，并用独立工作树并行开发。在项目目录安装：
+
+```sh
+npx skills add Lostsory/taskboard --skill dev-workflow
+```
+
+- 技能从项目根目录的 `taskboard.json` 读取清单和方案路径。
+- 建议在项目的 `AGENTS.md` 或 `CLAUDE.md` 写明：开发、续接、汇报进度或修改清单前先读取 `dev-workflow`。校验命令、提交约定和共用设备规则也写在那里。
+- `start` 建立任务工作树，`finish` 合入本地 `main` 并删除工作树。这两项需要 [Worktrunk](https://worktrunk.dev/)，macOS 可执行 `brew install worktrunk`。
+- Codex 沙箱默认断网，`npx` 无法下载。先执行 `npm install -g taskboard-cli`，再让 Codex 使用 `taskboard check`。
+
+## 看板功能
+
+- 列表默认按最近更新排序，也可选择主线置顶、优先级或进度。模块、状态和优先级都支持多选，可按完整编号、数字或关键词搜索，搜索范围包括步骤和阻塞条件。
+- 点击任务查看详情，按 Esc 返回。详情按执行顺序展示步骤，空心圆表示未完成，对勾表示已完成。「回到主线」清除筛选并打开当前任务。
+- 筛选、搜索和排序保存在网址中，任务详情为 `/tasks/E-2`，方案为 `/plans/文件名.md#章节`。需要长期收藏网址时请固定端口。
+- 保存清单后页面自动刷新。清单格式错误时显示提示并保留上次的有效内容，修复后自动恢复。
+- 预览 Markdown 时自动定位并高亮引用的章节。其他文件显示为纯文本，目录只列名称。
+
 ## 配置
 
 路径都相对配置文件所在目录，不能指向目录外。修改配置后需重启看板，修改任务清单会自动刷新页面。

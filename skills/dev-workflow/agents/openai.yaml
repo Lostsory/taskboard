@@ -1,0 +1,3 @@
+interface:
+  display_name: "研发任务流程"
+  short_description: "按任务清单开发、续接、汇报和验收，管理任务工作树"
