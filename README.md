@@ -33,6 +33,7 @@ npx skills add Lostsory/taskboard --skill taskboard
 - 技能从项目根目录的 `taskboard.json` 读取清单和方案路径。
 - 建议在项目的 `AGENTS.md` 或 `CLAUDE.md` 写明：开发、续接、汇报进度或修改清单前先读取 `taskboard` 技能。校验命令、提交约定和共用设备规则也写在那里。
 - `start` 建立任务工作树，`finish` 合入本地 `main` 并删除工作树。这两项需要 [Worktrunk](https://worktrunk.dev/)，macOS 可执行 `brew install worktrunk`。
+- 在 Rex 中执行 `start` 时，技能会把发起调用的标签页改名为任务分支名（如 `task/E-123-recording-filter`），不新开或切换标签页。改名不会切换 Codex 的工作目录，仍可按提示使用 `/cd`。
 - Codex 沙箱默认断网，`npx` 无法下载。先执行 `npm install -g taskboard-cli`，再让 Codex 使用 `taskboard check`。
 
 ## 看板功能

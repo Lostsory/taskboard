@@ -13,10 +13,21 @@
    - 按[任务维护与续接](../SKILL.md#任务维护与续接)在任务清单查找对应任务，核对状态、步骤、依赖和阻塞。受阻或依赖未完成时说明原因，只有用户明确要处理解除阻塞的事项或插单时才继续。不是 `currentTask` 的任务按插单处理，保留 `currentTask`。
    - 需要登记的新任务按[并行取号](../SKILL.md#并行取号)规则取编号，写入 `main` 的清单，通过清单校验后只提交清单，再建工作树。临时操作无需编号。
 2. 从任务描述提炼短名，使用连字符连接英文词。有任务编号时放在最前，例如 `E-123-recording-filter`。同一任务继续使用原短名。用 `git worktree list` 核对是否已有 `task/<任务短名>`。确认同属本任务时，用 `wt -C "$repo" switch --no-cd --format=json "$branch"` 找回目录。新任务用 `wt -C "$repo" switch --create --base main --no-cd --format=json "$branch"`。目录使用 Worktrunk 的默认位置，不传 `--path`。按 JSON 的 `path` 与 `git branch --show-current` 核对实际目录和分支。命名冲突时另取短名，避免覆盖已有目录。
-3. Claude Code 有 `EnterWorktree` 时，传入确认的绝对路径。该工具可能要求批准进入同级目录，遵守用户的选择。Codex 不能自行切换会话目录，在后续命令中显式设置 `workdir`，读写文件也使用新工作树里的绝对路径，并按第 6 步给出 `/cd` 命令。Claude Code 没有 `EnterWorktree` 时，可以在工具权限允许的范围内显式使用新路径。若选择工作目录时被用户拒绝，停止进入该目录。
+3. 新建或复用工作树后，核对目录和分支，按以下方式进入任务目录。
+   - 如果在 Rex 中显式调用了 `start`，先[重命名当前标签页](#重命名当前标签页)。改名不会切换目录。
+   - Claude Code 有 `EnterWorktree` 时，传入确认的绝对路径。该工具可能要求批准进入同级目录，遵守用户的选择。没有 `EnterWorktree` 时，可以在工具权限允许的范围内显式使用新路径。若选择工作目录时被用户拒绝，停止进入该目录。
+   - Codex 不能自行切换会话目录，在后续命令中显式设置 `workdir`，读写文件也使用新工作树里的绝对路径，并按第 6 步给出 `/cd` 命令。
 4. 按项目约定在新工作树安装依赖。锁文件未变且依赖已装好时跳过。不要软链接 `node_modules`，忽略规则未必覆盖软链接，会使 `wt merge` 拒绝合并。不要复制含绝对路径缓存的构建目录，应重新编译。
 5. 改动的检查一律在任务目录运行。无法运行时如实说明并保持步骤未勾选，不把改动临时放到 `main` 目录代替验证。
 6. 报告目录、分支名、基线提交，以及任务属于主线还是插单。会话目录仍不是新工作树时，每次 `start` 都在本轮最终回复的末尾用单独的代码块给出 `/cd <工作树绝对路径>`，说明会话空闲时粘贴执行即可切换并保留对话，不切换也不影响在新工作树中继续工作。按新工作树内的项目约定继续任务，使用开发板、测试手机等共用设备前遵守项目的设备归属规则。用户只要求建工作树时，到依赖装好为止。
+
+### 重命名当前标签页
+
+只修改发起 `start` 的 Rex 标签页（window），名称使用已核对的完整分支名 `branch`，例如 `task/E-123-recording-filter`。不新开或切换标签页，不改会话名或窗格名。
+
+1. 确定发起调用的完整窗格 ID `block_id`。优先用用户指定的窗格。运行环境能可靠识别当前窗格时，可用 `REX_BLOCK`。后台进程共用时，不依赖 `REX_BLOCK` 或 `rex whoami`。用 `rex block ls -A -q --short=false` 列出窗格，再用 `rex block call -s "$id" -b "$id" process` 核对前台 Agent（`foreground.name`）和调用时的原目录（`foreground.cwd`），只在唯一匹配时采用。
+2. 用 `rex block inspect -s "$block_id" "$block_id" --json` 读取 `.block.window_id` 作为 `window_id`。不要根据当前焦点猜测目标。无法唯一定位时跳过改名，说明原因并继续任务。
+3. 执行 `rex window rename -s "$block_id" "$window_id" "$branch"`，再用 `rex window inspect -s "$block_id" "$window_id" --json` 核对 `window_id` 和 `label`。改名失败时说明原因，继续任务。
 
 ## `finish`：提交、合并并删除任务目录
 
