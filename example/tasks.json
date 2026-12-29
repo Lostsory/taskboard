@@ -85,6 +85,28 @@
       "references": [],
       "commits": [],
       "updatedAt": "2026-01-03T09:00:00+08:00"
+    },
+    {
+      "id": 4,
+      "title": "测试任务",
+      "module": [
+        "app"
+      ],
+      "status": "in_progress",
+      "priority": null,
+      "description": "验证示例项目的任务登记流程。新工作树中应能找到 E-4，清单校验通过，主线仍指向 E-2。",
+      "plan": null,
+      "progress": [
+        {
+          "title": "在任务工作树中核对 E-4 和主线指针，并通过清单校验",
+          "completed": false
+        }
+      ],
+      "blockers": [],
+      "dependencies": [],
+      "references": [],
+      "commits": [],
+      "updatedAt": "2026-12-29T11:32:36+08:00"
     }
   ]
 }
