@@ -16,7 +16,10 @@ const local = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 function project(t: TestContext) {
   const root = mkdtempSync(join(tmpdir(), 'taskboard-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  cpSync(local('../example'), root, { recursive: true });
+  cpSync(local('../example/taskboard.json'), join(root, 'taskboard.json'));
+  cpSync(local('../example/plans'), join(root, 'plans'), { recursive: true });
+  // 临时仓库没有示例项目的提交历史，使用固定的任务清单。
+  cpSync(local('./fixtures/tasks.json'), join(root, 'tasks.json'));
   execFileSync('git', ['init', '-q'], { cwd: root });
   const file = join(root, 'tasks.json');
   return {

@@ -1,0 +1,90 @@
+{
+  "$schema": "../../tasks.schema.json",
+  "stage": "原型",
+  "mainline": "先完成登录，再处理统计。",
+  "currentTask": 2,
+  "tasks": [
+    {
+      "id": 1,
+      "title": "搭建服务",
+      "module": [
+        "server"
+      ],
+      "status": "done",
+      "priority": "P0",
+      "description": "搭建服务。",
+      "plan": null,
+      "progress": [
+        {
+          "title": "接口可访问",
+          "completed": true
+        }
+      ],
+      "blockers": [],
+      "dependencies": [],
+      "references": [],
+      "commits": [],
+      "updatedAt": "2026-01-01T09:00:00+08:00"
+    },
+    {
+      "id": 2,
+      "title": "邮箱登录",
+      "module": [
+        "app",
+        "server"
+      ],
+      "status": "in_progress",
+      "priority": "P0",
+      "description": "邮箱登录。",
+      "plan": "plans/登录.md#验收",
+      "progress": [
+        {
+          "title": "完成接口",
+          "completed": true
+        },
+        {
+          "title": "完成页面",
+          "completed": false
+        }
+      ],
+      "blockers": [],
+      "dependencies": [
+        1
+      ],
+      "references": [
+        "plans/登录.md#目标"
+      ],
+      "commits": [],
+      "updatedAt": "2026-01-02T09:00:00+08:00"
+    },
+    {
+      "id": 3,
+      "title": "使用统计",
+      "module": [
+        "app"
+      ],
+      "status": "blocked",
+      "priority": "P2",
+      "description": "使用统计。",
+      "plan": null,
+      "progress": [
+        {
+          "title": "接入统计",
+          "completed": false
+        }
+      ],
+      "blockers": [
+        {
+          "title": "确认统计口径",
+          "resolved": false
+        }
+      ],
+      "dependencies": [
+        2
+      ],
+      "references": [],
+      "commits": [],
+      "updatedAt": "2026-01-03T09:00:00+08:00"
+    }
+  ]
+}
